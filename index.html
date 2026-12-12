@@ -1,100 +1,215 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer CRM Dashboard (Multi-Status)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการลูกค้า (Corporate Lead CRM)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f3f4f6; }
+    body { font-family: 'Sarabun', sans-serif; }
   </style>
 </head>
-<body class="p-4 md:p-8">
-  <div class="max-w-[1500px] mx-auto">
+<body class="bg-slate-50 text-slate-800">
+
+  <div class="max-w-7xl mx-auto p-4 md:p-6">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">📋 ระบบจัดการฐานข้อมูลลูกค้า (2 เพจ)</h1>
-        <p class="text-sm text-gray-500">เลือกได้หลายสถานะพร้อมกัน (9 สถานะ) เพิ่มข้อความติดตาม และดูข้อมูลฟอร์มลูกค้า</p>
+        <h1 class="text-2xl font-bold text-slate-900">ระบบติดตามลูกค้า Corporate Policy</h1>
+        <p class="text-sm text-slate-500">วางข้อความจาก Inbox เพื่อเพิ่มลูกค้า • อัปเดต 9 สถานะ • บันทึก PDF ส่งทีมงาน</p>
       </div>
-      <button onclick="loadCustomers()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow">
-        🔄 รีเฟรชข้อมูล
-      </button>
-    </div>
-
-    <!-- Filters -->
-    <div class="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-wrap gap-4">
-      <div class="flex-1 min-w-[220px]">
-        <label class="block text-xs text-gray-500 mb-1">ค้นหา (ชื่อ / บริษัท / เบอร์ / อีเมล / กรรมการ / โน้ต)</label>
-        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="พิมพ์คำค้นหา..." class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-      </div>
-      <div class="w-48">
-        <label class="block text-xs text-gray-500 mb-1">กรองตามเพจ</label>
-        <select id="pageFilter" onchange="filterTable()" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <option value="">ทุกเพจ</option>
-          <option value="ชื่อเพจที่ 1">ชื่อเพจที่ 1</option>
-          <option value="ชื่อเพจที่ 2">ชื่อเพจที่ 2</option>
-        </select>
-      </div>
-      <div class="w-56">
-        <label class="block text-xs text-gray-500 mb-1">กรองตามสถานะ</label>
-        <select id="statusFilter" onchange="filterTable()" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <option value="">ทุกสถานะ</option>
-          <option value="__EMPTY__">ยังไม่ระบุสถานะ (ต้องโทรวันนี้)</option>
-          <option value="โทรอีกครั้ง">โทรอีกครั้ง</option>
-          <option value="รอส่งแบบ">รอส่งแบบ</option>
-          <option value="ส่งแบบแล้ว">ส่งแบบแล้ว</option>
-          <option value="นัดหมายแล้ว">นัดหมายแล้ว</option>
-          <option value="โทรหลังส่งแบบ">โทรหลังส่งแบบ</option>
-          <option value="โทรหลังนัดหมาย">โทรหลังนัดหมาย</option>
-          <option value="ติดตามห่างๆ">ติดตามห่างๆ</option>
-          <option value="ปิดการขาย">ปิดการขาย</option>
-          <option value="ไม่สนใจ">ไม่สนใจ</option>
-        </select>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="openPdfModal()"
+          class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium shadow-sm flex items-center gap-1.5">
+          <span>📄</span> บันทึก PDF รายงานติดตามลูกค้า
+        </button>
+        <button onclick="loadCustomers()"
+          class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-sm font-medium shadow-sm">
+          รีเฟรชข้อมูล
+        </button>
       </div>
     </div>
 
-    <!-- Table -->
-    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <!-- กล่องวางข้อความจาก Inbox เพื่อเพิ่มลูกค้าใหม่ -->
+    <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-bold text-blue-900">+ เพิ่มลูกค้าใหม่ (Copy ข้อความจาก Facebook Inbox มาวาง)</h2>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-medium text-slate-600">เลือกเพจที่มา:</label>
+          <select id="newPageName" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-slate-50 font-medium">
+            <option value="Nut Life Insurance for Business Owners">Nut Life Insurance for Business Owners</option>
+            <option value="Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน">Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-9">
+          <textarea id="pasteMessageBox" rows="4"
+            placeholder="วางข้อความทั้งหมดที่ลูกค้าทักเข้ามาที่นี่ เช่น:&#10;Full name: คุณสมชาย ใจดี&#10;Company name: บริษัท ตัวอย่าง จำกัด&#10;Phone number: 0812345678&#10;Email: somchai@example.com&#10;จำนวนกรรมการที่ต้องการทำประกัน: 2 ท่าน"
+            class="w-full border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="md:col-span-3 flex flex-col justify-between gap-2">
+          <div class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            ระบบจะดึงข้อมูลหลังเครื่องหมาย <strong>:</strong> แยกเข้าแต่ละช่องให้โดยอัตโนมัติ
+          </div>
+          <button id="addBtn" onclick="submitPasteCustomer()"
+            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm shadow-sm transition">
+            บันทึกข้อมูลลูกค้าใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- สรุปตัวเลขตาม 5 เงื่อนไขติดตาม -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-amber-200">
+        <div class="text-xs text-amber-700 font-semibold">1. ต้องโทรวันนี้ (ยังไม่ระบุสถานะ)</div>
+        <div id="countCallToday" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-purple-200">
+        <div class="text-xs text-purple-700 font-semibold">2. รอส่งแบบวันนี้</div>
+        <div id="countSendQuote" class="text-2xl font-bold text-purple-600 mt-1">0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-indigo-200">
+        <div class="text-xs text-indigo-700 font-semibold">3. ส่งแบบแล้ว (ครบ 3 วัน)</div>
+        <div id="countSent3d" class="text-2xl font-bold text-indigo-600 mt-1">0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-cyan-200">
+        <div class="text-xs text-cyan-700 font-semibold">4. นัดหมายแล้ว (ทั้งหมด)</div>
+        <div id="countAppointments" class="text-2xl font-bold text-cyan-600 mt-1">0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-teal-200 col-span-2 md:col-span-1">
+        <div class="text-xs text-teal-700 font-semibold">5. หลังนัดหมาย (ครบ 3 วัน)</div>
+        <div id="countMeet3d" class="text-2xl font-bold text-teal-600 mt-1">0</div>
+      </div>
+    </div>
+
+    <!-- ตัวกรองข้อมูล -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-3">
+      <input id="searchInput" type="text" placeholder="ค้นหาชื่อลูกค้า, บริษัท, เบอร์โทร หรือโน้ต..."
+        oninput="renderTable()"
+        class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <select id="pageFilter" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="">ทุกเพจ</option>
+        <option value="Nut Life Insurance for Business Owners">Nut Life Insurance for Business Owners</option>
+        <option value="Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน">Beyond Wealth - เหนือทรัพย์ วางแผนการเงิน</option>
+      </select>
+      <select id="statusFilter" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <option value="">ทุกสถานะ</option>
+        <option value="__EMPTY__">ยังไม่มีสถานะ (ต้องโทรวันนี้)</option>
+        <option value="โทรอีกครั้ง">โทรอีกครั้ง</option>
+        <option value="รอส่งแบบ">รอส่งแบบ</option>
+        <option value="ส่งแบบแล้ว">ส่งแบบแล้ว</option>
+        <option value="นัดหมายแล้ว">นัดหมายแล้ว</option>
+        <option value="โทรหลังส่งแบบ">โทรหลังส่งแบบ</option>
+        <option value="โทรหลังนัดหมาย">โทรหลังนัดหมาย</option>
+        <option value="ติดตามห่างๆ">ติดตามห่างๆ</option>
+        <option value="ปิดการขาย">ปิดการขาย</option>
+        <option value="ไม่สนใจ">ไม่สนใจ</option>
+      </select>
+    </div>
+
+    <!-- ตารางข้อมูลลูกค้า -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-gray-50 border-b text-gray-600 text-xs uppercase">
-            <th class="p-3.5">เพจ / อัปเดต</th>
-            <th class="p-3.5">Full name / Company</th>
-            <th class="p-3.5">Phone / Email</th>
+          <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase text-slate-600">
+            <th class="p-3.5">เพจที่มา</th>
+            <th class="p-3.5">ชื่อลูกค้า / บริษัท</th>
+            <th class="p-3.5">เบอร์โทร / อีเมล</th>
             <th class="p-3.5">ข้อมูลกรรมการ</th>
-            <th class="p-3.5 min-w-[270px]">สถานะ (เลือกได้หลายรายการ)</th>
-            <th class="p-3.5">เพิ่มข้อความ / โน้ต</th>
-            <th class="p-3.5 text-center">บันทึก</th>
+            <th class="p-3.5">สถานะปัจจุบัน</th>
+            <th class="p-3.5">โน้ต</th>
+            <th class="p-3.5 text-right">จัดการ</th>
           </tr>
         </thead>
-        <tbody id="customerTableBody" class="divide-y text-sm">
-          <tr><td colspan="7" class="p-8 text-center text-gray-400">กำลังโหลดข้อมูล...</td></tr>
+        <tbody id="customerTableBody" class="divide-y divide-slate-200 text-sm">
+          <tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal ดูข้อความต้นฉบับเต็ม -->
-  <div id="rawModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+  <!-- Modal แก้ไขสถานะ (เลือกได้หลายสถานะ) และโน้ต -->
+  <div id="editModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-gray-800">ข้อความฟอร์มต้นฉบับจากลูกค้า</h3>
-        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+      <h2 class="text-lg font-bold text-slate-900 mb-1" id="modalCustomerName">อัปเดตข้อมูลลูกค้า</h2>
+      <p class="text-xs text-slate-500 mb-4" id="modalCompanyName"></p>
+
+      <input type="hidden" id="modalRowId" />
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <label class="block text-sm font-medium text-slate-700">เลือกสถานะ (เลือกได้หลายรายการ)</label>
+          <button type="button" onclick="clearModalStatuses()" class="text-xs text-rose-600 hover:underline">ล้างสถานะทั้งหมด</button>
+        </div>
+        <div id="statusCheckboxGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
       </div>
-      <pre id="rawModalContent" class="bg-gray-100 p-4 rounded-lg text-xs text-gray-700 whitespace-pre-wrap max-h-80 overflow-y-auto"></pre>
-      <div class="mt-4 text-right">
-        <button onclick="closeModal()" class="bg-gray-700 text-white px-4 py-1.5 rounded-lg text-xs">ปิด</button>
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-slate-700 mb-1">โน้ต / บันทึกการติดต่อ</label>
+        <textarea id="modalNote" rows="3" placeholder="บันทึกผลลัพธ์การโทร, นัดหมาย หรือรายละเอียดเพิ่มเติม..."
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-lg mb-5 border border-slate-200">
+        <div class="text-xs font-semibold text-slate-500 mb-1">ข้อความต้นฉบับที่วางไว้:</div>
+        <pre id="modalRawMessage" class="text-xs text-slate-700 whitespace-pre-wrap font-sans max-h-28 overflow-y-auto"></pre>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm">ยกเลิก</button>
+        <button id="saveBtn" onclick="saveCustomerUpdate()"
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เลือกหัวข้อก่อนสร้าง PDF -->
+  <div id="pdfModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+      <h2 class="text-lg font-bold text-slate-900 mb-1">เลือกกลุ่มสถานะที่จะออกรายงาน PDF</h2>
+      <p class="text-xs text-slate-500 mb-4">ติ๊กเลือกหัวข้อที่ต้องการให้แสดงในเอกสาร PDF เพื่อส่งต่อให้ทีมงาน</p>
+
+      <div class="space-y-2.5 mb-5 text-sm">
+        <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" class="pdf-group-cb rounded text-blue-600" value="callToday" checked>
+          <span>1. ลูกค้าที่ต้องโทรวันนี้ (ยังไม่ระบุสถานะ)</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" class="pdf-group-cb rounded text-blue-600" value="sendQuoteToday" checked>
+          <span>2. ลูกค้าที่ต้องส่งแบบวันนี้ (รอส่งแบบ)</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" class="pdf-group-cb rounded text-blue-600" value="followSent3d" checked>
+          <span>3. ติดตามลูกค้าที่ส่งแบบแล้ว (ครบ 3 วัน)</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" class="pdf-group-cb rounded text-blue-600" value="appointments" checked>
+          <span>4. ลูกค้านัดหมาย (นัดหมายแล้ว)</span>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+          <input type="checkbox" class="pdf-group-cb rounded text-blue-600" value="followMeet3d" checked>
+          <span>5. ติดตามลูกค้าหลังเข้าพบ (ครบ 3 วันหลังนัดหมาย)</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closePdfModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm">ยกเลิก</button>
+        <button onclick="generateAndPrintPdf()"
+          class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium">
+          เปิดหน้าบันทึก PDF
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const SCRIPT_URL = 'ใส่_WEB_APP_URL_ของ_APPS_SCRIPT_ที่นี่';
-    let allCustomers = [];
+    // นำ Web App URL ของ Google Apps Script มาวางที่นี่
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQGZt0p-P5dGLs8L7IYl3q5U_o8G9uHp1tOtTJiBkNND7eI-fsi8MwyrM4Dr7bgkGCLA/exec';
 
-    const STATUS_LIST = [
+    const ALL_STATUSES = [
       'โทรอีกครั้ง',
       'รอส่งแบบ',
       'ส่งแบบแล้ว',
@@ -106,75 +221,183 @@
       'ไม่สนใจ'
     ];
 
+    const STATUS_COLORS = {
+      'โทรอีกครั้ง': 'bg-amber-100 text-amber-800 border-amber-200',
+      'รอส่งแบบ': 'bg-purple-100 text-purple-800 border-purple-200',
+      'ส่งแบบแล้ว': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      'นัดหมายแล้ว': 'bg-cyan-100 text-cyan-800 border-cyan-200',
+      'โทรหลังส่งแบบ': 'bg-blue-100 text-blue-800 border-blue-200',
+      'โทรหลังนัดหมาย': 'bg-teal-100 text-teal-800 border-teal-200',
+      'ติดตามห่างๆ': 'bg-slate-200 text-slate-700 border-slate-300',
+      'ปิดการขาย': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+      'ไม่สนใจ': 'bg-rose-100 text-rose-800 border-rose-200'
+    };
+
+    let allCustomers = [];
+
+    function getThreeDaysAgoStr() {
+      const d = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function categorizeFollowUps(customers) {
+      const threeDaysAgo = getThreeDaysAgoStr();
+      const groups = {
+        callToday: [],
+        sendQuoteToday: [],
+        followSent3d: [],
+        appointments: [],
+        followMeet3d: []
+      };
+
+      customers.forEach(c => {
+        const statuses = c.statuses || [];
+        const isClosedOrUninterested = statuses.includes('ปิดการขาย') || statuses.includes('ไม่สนใจ');
+
+        if (statuses.length === 0) {
+          groups.callToday.push(c);
+        }
+        if (statuses.includes('รอส่งแบบ') && !isClosedOrUninterested) {
+          groups.sendQuoteToday.push(c);
+        }
+        if (statuses.includes('ส่งแบบแล้ว') && c.statusUpdatedAt === threeDaysAgo && !isClosedOrUninterested) {
+          groups.followSent3d.push(c);
+        }
+        if (statuses.includes('นัดหมายแล้ว') && !isClosedOrUninterested) {
+          groups.appointments.push(c);
+        }
+        if (statuses.includes('นัดหมายแล้ว') && c.statusUpdatedAt === threeDaysAgo && !isClosedOrUninterested) {
+          groups.followMeet3d.push(c);
+        }
+      });
+
+      return groups;
+    }
+
     async function loadCustomers() {
       const tbody = document.getElementById('customerTableBody');
-      tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-400">กำลังโหลดข้อมูล...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>';
+
       try {
         const res = await fetch(SCRIPT_URL);
         allCustomers = await res.json();
-        renderTable(allCustomers);
+        updateSummaryCards();
+        renderTable();
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบ SCRIPT_URL</td></tr>';
       }
     }
 
-    function renderTable(data) {
-      const tbody = document.getElementById('customerTableBody');
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-400">ไม่พบข้อมูลลูกค้า</td></tr>';
+    function updateSummaryCards() {
+      const groups = categorizeFollowUps(allCustomers);
+      document.getElementById('countCallToday').textContent = groups.callToday.length;
+      document.getElementById('countSendQuote').textContent = groups.sendQuoteToday.length;
+      document.getElementById('countSent3d').textContent = groups.followSent3d.length;
+      document.getElementById('countAppointments').textContent = groups.appointments.length;
+      document.getElementById('countMeet3d').textContent = groups.followMeet3d.length;
+    }
+
+    async function submitPasteCustomer() {
+      const pageName = document.getElementById('newPageName').value;
+      const rawMessage = document.getElementById('pasteMessageBox').value.trim();
+
+      if (!rawMessage) {
+        alert('กรุณาวางข้อความลูกค้าก่อนกดบันทึก');
         return;
       }
 
-      tbody.innerHTML = data.map(c => {
-        const cleanPhone = String(c.phone || '').replace(/^'/, '');
-        const activeStatuses = Array.isArray(c.statuses) ? c.statuses : [];
+      const btn = document.getElementById('addBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
 
-        const checkboxesHtml = STATUS_LIST.map((st, idx) => {
-          const checked = activeStatuses.includes(st) ? 'checked' : '';
-          const badgeStyle = st === 'ปิดการขาย'
-            ? 'text-emerald-700 font-medium'
-            : (st === 'ไม่สนใจ' ? 'text-rose-700 font-medium' : 'text-gray-700');
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'addCustomerFromPaste',
+            pageName: pageName,
+            rawMessage: rawMessage
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          document.getElementById('pasteMessageBox').value = '';
+          await loadCustomers();
+        } else {
+          alert('บันทึกไม่สำเร็จ: ' + (result.message || ''));
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูลลูกค้าใหม่';
+      }
+    }
 
-          return `
-            <label class="inline-flex items-center gap-1.5 text-xs ${badgeStyle} bg-gray-50 hover:bg-blue-50 border border-gray-200 rounded-md px-2 py-1 cursor-pointer select-none">
-              <input type="checkbox" class="status-cb-${c.rowId} rounded text-blue-600 focus:ring-blue-500" value="${escapeAttr(st)}" ${checked}>
-              <span>${escapeHtml(st)}</span>
-            </label>
-          `;
-        }).join('');
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const pageFilter = document.getElementById('pageFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+      const tbody = document.getElementById('customerTableBody');
+
+      const filtered = allCustomers.filter(c => {
+        const matchKeyword =
+          (c.fullName || '').toLowerCase().includes(keyword) ||
+          (c.companyName || '').toLowerCase().includes(keyword) ||
+          (c.phone || '').toLowerCase().includes(keyword) ||
+          (c.note || '').toLowerCase().includes(keyword);
+        const matchPage = !pageFilter || c.pageName === pageFilter;
+
+        let matchStatus = true;
+        if (statusFilter === '__EMPTY__') {
+          matchStatus = !c.statuses || c.statuses.length === 0;
+        } else if (statusFilter) {
+          matchStatus = Array.isArray(c.statuses) && c.statuses.includes(statusFilter);
+        }
+
+        return matchKeyword && matchPage && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">ไม่พบข้อมูลลูกค้าตามเงื่อนไข</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        let statusBadgesHtml = '';
+        if (!c.statuses || c.statuses.length === 0) {
+          statusBadgesHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">รอโทรวันนี้ (ยังไม่ระบุสถานะ)</span>';
+        } else {
+          statusBadgesHtml = '<div class="flex flex-wrap gap-1">' + c.statuses.map(st => {
+            const colorClass = STATUS_COLORS[st] || 'bg-slate-100 text-slate-800 border-slate-200';
+            return `<span class="px-2 py-0.5 rounded-full text-xs font-medium border ${colorClass}">${st}</span>`;
+          }).join('') + '</div>';
+        }
 
         return `
-          <tr class="hover:bg-gray-50 transition">
-            <td class="p-3.5 align-top whitespace-nowrap">
-              <span class="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 mb-1">${escapeHtml(c.pageName)}</span>
-              <div class="text-[11px] text-gray-400">${escapeHtml(c.updatedAt)}</div>
-              <button onclick="openModal(${c.rowId})" class="text-[11px] text-blue-600 hover:underline mt-1">ดูฟอร์มเต็ม</button>
+          <tr class="hover:bg-slate-50">
+            <td class="p-3.5 text-xs font-medium text-blue-700">${c.pageName || '-'}</td>
+            <td class="p-3.5">
+              <div class="font-semibold text-slate-900">${c.fullName || '-'}</div>
+              <div class="text-xs text-slate-500">${c.companyName || '-'}</div>
             </td>
-            <td class="p-3.5 align-top">
-              <div class="font-medium text-gray-800">${escapeHtml(c.fullName || '-')}</div>
-              <div class="text-xs text-gray-500 mt-0.5">${escapeHtml(c.companyName || '-')}</div>
+            <td class="p-3.5">
+              <div class="font-medium text-slate-800">${c.phone || '-'}</div>
+              <div class="text-xs text-slate-500">${c.email || '-'}</div>
             </td>
-            <td class="p-3.5 align-top">
-              <div class="text-xs font-medium text-blue-700">${escapeHtml(cleanPhone || '-')}</div>
-              <div class="text-xs text-gray-600 mt-0.5 break-all">${escapeHtml(c.email || '-')}</div>
+            <td class="p-3.5 text-slate-700">${c.directorsInfo || '-'}</td>
+            <td class="p-3.5">
+              ${statusBadgesHtml}
+              ${c.statusUpdatedAt ? `<div class="text-[11px] text-slate-400 mt-1">อัปเดตสถานะ: ${c.statusUpdatedAt}</div>` : ''}
             </td>
-            <td class="p-3.5 align-top max-w-[200px]">
-              <div class="text-xs text-gray-700">${escapeHtml(c.directorsInfo || '-')}</div>
-            </td>
-            <td class="p-3.5 align-top">
-              <div class="flex flex-wrap gap-1.5">
-                ${checkboxesHtml}
-              </div>
-              ${c.statusUpdatedAt ? `<div class="text-[11px] text-gray-400 mt-1.5">อัปเดตสถานะล่าสุด: ${escapeHtml(c.statusUpdatedAt)}</div>` : ''}
-            </td>
-            <td class="p-3.5 align-top">
-              <input type="text" id="note-${c.rowId}" value="${escapeAttr(c.note || '')}" placeholder="เพิ่มข้อความ/บันทึก..."
-                class="w-full min-w-[180px] border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </td>
-            <td class="p-3.5 align-top text-center whitespace-nowrap">
-              <button onclick="saveRow(${c.rowId}, this)"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">
-                บันทึก
+            <td class="p-3.5 text-xs text-slate-600 max-w-xs">${c.note || '-'}</td>
+            <td class="p-3.5 text-right">
+              <button onclick="openModal(${c.rowId})"
+                class="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 text-white rounded-lg text-xs font-medium">
+                อัปเดต
               </button>
             </td>
           </tr>
@@ -182,82 +405,200 @@
       }).join('');
     }
 
-    async function saveRow(rowId, btnElement) {
-      const checkedBoxes = document.querySelectorAll(`.status-cb-${rowId}:checked`);
-      const statuses = Array.from(checkedBoxes).map(cb => cb.value);
-      const note = document.getElementById(`note-${rowId}`).value;
-      const originalText = btnElement.innerText;
-
-      btnElement.innerText = 'กำลังบันทึก...';
-      btnElement.disabled = true;
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'updateCustomer',
-            rowId: rowId,
-            statuses: statuses,
-            note: note
-          })
-        });
-        btnElement.innerText = 'เรียบร้อย ✓';
-        btnElement.classList.replace('bg-emerald-600', 'bg-gray-600');
-        setTimeout(() => {
-          btnElement.innerText = originalText;
-          btnElement.classList.replace('bg-gray-600', 'bg-emerald-600');
-          btnElement.disabled = false;
-          loadCustomers();
-        }, 1000);
-      } catch (err) {
-        alert('บันทึกไม่สำเร็จ กรุณาลองใหม่');
-        btnElement.innerText = originalText;
-        btnElement.disabled = false;
-      }
-    }
-
-    function filterTable() {
-      const search = document.getElementById('searchInput').value.toLowerCase();
-      const page = document.getElementById('pageFilter').value;
-      const status = document.getElementById('statusFilter').value;
-
-      const filtered = allCustomers.filter(c => {
-        const statuses = Array.isArray(c.statuses) ? c.statuses : [];
-        const hay = [c.fullName, c.companyName, c.phone, c.email, c.directorsInfo, c.note, c.rawMessage, statuses.join(' ')]
-          .join(' ').toLowerCase();
-        const matchSearch = hay.includes(search);
-        const matchPage = page === '' || c.pageName === page;
-        const matchStatus = status === '' ||
-          (status === '__EMPTY__' ? statuses.length === 0 : statuses.includes(status));
-        return matchSearch && matchPage && matchStatus;
-      });
-
-      renderTable(filtered);
-    }
-
     function openModal(rowId) {
-      const item = allCustomers.find(x => x.rowId === rowId);
-      if (!item) return;
-      document.getElementById('rawModalContent').innerText = item.rawMessage || '';
-      const modal = document.getElementById('rawModal');
+      const c = allCustomers.find(item => item.rowId === rowId);
+      if (!c) return;
+
+      document.getElementById('modalRowId').value = c.rowId;
+      document.getElementById('modalCustomerName').textContent = c.fullName || 'ไม่ระบุชื่อ';
+      document.getElementById('modalCompanyName').textContent = `${c.companyName || '-'} • ${c.pageName || '-'}`;
+      document.getElementById('modalNote').value = c.note || '';
+      document.getElementById('modalRawMessage').textContent = c.rawMessage || '';
+
+      const selectedSet = new Set(c.statuses || []);
+      const groupEl = document.getElementById('statusCheckboxGroup');
+      groupEl.innerHTML = ALL_STATUSES.map(st => {
+        const checked = selectedSet.has(st) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 text-xs font-medium text-slate-700">
+            <input type="checkbox" name="statusOption" value="${st}" ${checked} class="rounded text-blue-600 focus:ring-blue-500">
+            <span>${st}</span>
+          </label>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
+    function clearModalStatuses() {
+      document.querySelectorAll('input[name="statusOption"]').forEach(cb => cb.checked = false);
+    }
+
     function closeModal() {
-      const modal = document.getElementById('rawModal');
+      const modal = document.getElementById('editModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    async function saveCustomerUpdate() {
+      const rowId = Number(document.getElementById('modalRowId').value);
+      const note = document.getElementById('modalNote').value;
+      const selectedStatuses = Array.from(document.querySelectorAll('input[name="statusOption"]:checked'))
+        .map(cb => cb.value);
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'กำลังบันทึก...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'updateCustomer',
+            rowId: rowId,
+            statuses: selectedStatuses,
+            note: note
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          closeModal();
+          await loadCustomers();
+        } else {
+          alert('บันทึกไม่สำเร็จ: ' + (result.message || ''));
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'บันทึกข้อมูล';
+      }
     }
 
-    function escapeAttr(str) {
-      return String(str).replace(/"/g, '&quot;');
+    // ==================== PDF REPORT ====================
+    function openPdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function generateAndPrintPdf() {
+      const selectedGroups = Array.from(document.querySelectorAll('.pdf-group-cb:checked')).map(cb => cb.value);
+      if (selectedGroups.length === 0) {
+        alert('กรุณาเลือกอย่างน้อย 1 หัวข้อเพื่อออกรายงาน PDF');
+        return;
+      }
+
+      const groups = categorizeFollowUps(allCustomers);
+      const sectionMeta = {
+        callToday: '1. ลูกค้าที่ต้องโทรวันนี้ (ยังไม่ระบุสถานะ)',
+        sendQuoteToday: '2. ลูกค้าที่ต้องส่งแบบวันนี้ (รอส่งแบบ)',
+        followSent3d: '3. ติดตามลูกค้าที่ส่งแบบแล้ว (ครบ 3 วัน)',
+        appointments: '4. ลูกค้านัดหมาย (นัดหมายแล้ว)',
+        followMeet3d: '5. ติดตามลูกค้าหลังเข้าพบ (ครบ 3 วันหลังนัดหมาย)'
+      };
+
+      const todayStr = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      let sectionsHtml = '';
+      selectedGroups.forEach(key => {
+        const list = groups[key] || [];
+        const title = sectionMeta[key];
+
+        if (list.length === 0) {
+          sectionsHtml += `
+            <div style="margin-bottom: 18px;">
+              <h3 style="font-size: 15px; font-weight: bold; background: #f1f5f9; padding: 6px 10px; border-left: 4px solid #0f172a;">
+                ${title} (0 ราย)
+              </h3>
+              <p style="font-size: 13px; color: #64748b; padding-left: 10px;">ไม่มีรายการในกลุ่มนี้</p>
+            </div>
+          `;
+        } else {
+          const rowsHtml = list.map((c, idx) => `
+            <tr>
+              <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">${idx + 1}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px;">
+                <strong>${c.fullName || '-'}</strong><br/>
+                <span style="font-size: 11px; color: #475569;">${c.companyName || '-'}</span>
+              </td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px;">${c.phone || '-'}<br/><span style="font-size: 11px;">${c.email || ''}</span></td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 12px;">${c.pageName || '-'}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 12px;">${(c.statuses && c.statuses.length) ? c.statuses.join(', ') : 'รอโทรวันนี้'}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px; font-size: 12px;">${c.note || '-'}</td>
+            </tr>
+          `).join('');
+
+          sectionsHtml += `
+            <div style="margin-bottom: 20px; page-break-inside: avoid;">
+              <h3 style="font-size: 15px; font-weight: bold; background: #f1f5f9; padding: 6px 10px; border-left: 4px solid #0f172a; margin-bottom: 8px;">
+                ${title} (${list.length} ราย)
+              </h3>
+              <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                  <tr style="background: #e2e8f0;">
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; width: 36px;">#</th>
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">ชื่อลูกค้า / บริษัท</th>
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">เบอร์โทร / อีเมล</th>
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">เพจ</th>
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">สถานะ</th>
+                    <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">โน้ต</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }
+      });
+
+      closePdfModal();
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="th">
+        <head>
+          <meta charset="UTF-8">
+          <title>รายงานติดตามลูกค้า - ${todayStr}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+            body { font-family: 'Sarabun', sans-serif; padding: 20px; color: #0f172a; }
+            @media print {
+              .no-print { display: none; }
+              body { padding: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom: 16px; padding: 10px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 14px;">กดปุ่ม <strong>บันทึกเป็น PDF / พิมพ์</strong> เพื่อเซฟไฟล์ส่งต่อใน LINE</span>
+            <button onclick="window.print()" style="padding: 8px 16px; background: #e11d48; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+              🖨️ บันทึกเป็น PDF / พิมพ์
+            </button>
+          </div>
+          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 18px;">
+            <h1 style="margin: 0; font-size: 20px;">รายงานสรุปรายการติดตามลูกค้า (Corporate Policy)</h1>
+            <p style="margin: 4px 0 0 0; font-size: 13px; color: #475569;">ประจำวันที่ ${todayStr}</p>
+          </div>
+          ${sectionsHtml}
+          <script>
+            window.onload = function() { setTimeout(function() { window.print(); }, 400); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
     }
 
     loadCustomers();
