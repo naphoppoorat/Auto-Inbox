@@ -370,6 +370,13 @@
 
         return matchKeyword && matchPage && matchStatus;
       });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">ไม่พบข้อมูลลูกค้าตามเงื่อนไข</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
         let statusBadgesHtml = '';
         if (!c.statuses || c.statuses.length === 0) {
           statusBadgesHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">รอโทรวันนี้ (ยังไม่ระบุสถานะ)</span>';
