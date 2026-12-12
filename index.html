@@ -282,12 +282,17 @@
       tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>';
 
       try {
-        const res = await fetch(SCRIPT_URL);
-        allCustomers = await res.json();
+        const res = await fetch(SCRIPT_URL, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const text = await res.text();
+        allCustomers = JSON.parse(text);
         updateSummaryCards();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบ SCRIPT_URL</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">โหลดข้อมูลไม่สำเร็จ: ' + err.message + '</td></tr>';
       }
     }
 
