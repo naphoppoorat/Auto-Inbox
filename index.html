@@ -282,17 +282,12 @@
       tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>';
 
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
-        const text = await res.text();
-        allCustomers = JSON.parse(text);
+        const res = await fetch(SCRIPT_URL);
+        allCustomers = await res.json();
         updateSummaryCards();
         renderTable();
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">โหลดข้อมูลไม่สำเร็จ: ' + err.message + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบ SCRIPT_URL</td></tr>';
       }
     }
 
@@ -343,23 +338,18 @@
     }
 
     function renderTable() {
-      const keyword = String(document.getElementById('searchInput').value || '').toLowerCase();
-      const pageFilter = String(document.getElementById('pageFilter').value || '');
-      const statusFilter = String(document.getElementById('statusFilter').value || '');
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const pageFilter = document.getElementById('pageFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
       const tbody = document.getElementById('customerTableBody');
 
       const filtered = allCustomers.filter(c => {
-        const fullNameStr = String(c.fullName ?? '').toLowerCase();
-        const companyStr = String(c.companyName ?? '').toLowerCase();
-        const phoneStr = String(c.phone ?? '').toLowerCase();
-        const noteStr = String(c.note ?? '').toLowerCase();
-
         const matchKeyword =
-          fullNameStr.includes(keyword) ||
-          companyStr.includes(keyword) ||
-          phoneStr.includes(keyword) ||
-          noteStr.includes(keyword);
-        const matchPage = !pageFilter || String(c.pageName ?? '') === pageFilter;
+          (c.fullName || '').toLowerCase().includes(keyword) ||
+          (c.companyName || '').toLowerCase().includes(keyword) ||
+          (c.phone || '').toLowerCase().includes(keyword) ||
+          (c.note || '').toLowerCase().includes(keyword);
+        const matchPage = !pageFilter || c.pageName === pageFilter;
 
         let matchStatus = true;
         if (statusFilter === '__EMPTY__') {
