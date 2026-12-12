@@ -343,18 +343,23 @@
     }
 
     function renderTable() {
-      const keyword = document.getElementById('searchInput').value.toLowerCase();
-      const pageFilter = document.getElementById('pageFilter').value;
-      const statusFilter = document.getElementById('statusFilter').value;
+      const keyword = String(document.getElementById('searchInput').value || '').toLowerCase();
+      const pageFilter = String(document.getElementById('pageFilter').value || '');
+      const statusFilter = String(document.getElementById('statusFilter').value || '');
       const tbody = document.getElementById('customerTableBody');
 
       const filtered = allCustomers.filter(c => {
+        const fullNameStr = String(c.fullName ?? '').toLowerCase();
+        const companyStr = String(c.companyName ?? '').toLowerCase();
+        const phoneStr = String(c.phone ?? '').toLowerCase();
+        const noteStr = String(c.note ?? '').toLowerCase();
+
         const matchKeyword =
-          (c.fullName || '').toLowerCase().includes(keyword) ||
-          (c.companyName || '').toLowerCase().includes(keyword) ||
-          (c.phone || '').toLowerCase().includes(keyword) ||
-          (c.note || '').toLowerCase().includes(keyword);
-        const matchPage = !pageFilter || c.pageName === pageFilter;
+          fullNameStr.includes(keyword) ||
+          companyStr.includes(keyword) ||
+          phoneStr.includes(keyword) ||
+          noteStr.includes(keyword);
+        const matchPage = !pageFilter || String(c.pageName ?? '') === pageFilter;
 
         let matchStatus = true;
         if (statusFilter === '__EMPTY__') {
@@ -365,13 +370,6 @@
 
         return matchKeyword && matchPage && matchStatus;
       });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">ไม่พบข้อมูลลูกค้าตามเงื่อนไข</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(c => {
         let statusBadgesHtml = '';
         if (!c.statuses || c.statuses.length === 0) {
           statusBadgesHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">รอโทรวันนี้ (ยังไม่ระบุสถานะ)</span>';
